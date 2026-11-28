@@ -153,6 +153,7 @@ html[data-theme="light"] #lab .box{background:#fff;color:#0c1222}
    <button class="tab" data-pane="p1" aria-pressed="true">1. The force law</button>
    <button class="tab" data-pane="p2" aria-pressed="false">2. Orbits and speed</button>
    <button class="tab" data-pane="p3" aria-pressed="false">3. g and weight</button>
+   <button class="tab" data-pane="p4" aria-pressed="false">4. Two solved problems</button>
    <button class="tab" id="labClose" style="margin-inline-start:auto">Close</button>
   </div>
 
@@ -195,6 +196,7 @@ html[data-theme="light"] #lab .box{background:#fff;color:#0c1222}
     <canvas id="c3" width="520" height="320"></canvas>
     <div class="out"><div>g at this height<b id="o3g"></b></div><div>As a share of surface g<b id="o3p"></b></div><div>Weight W = m&middot;g<b id="o3w"></b></div><div>Weight at the surface<b id="o3w0"></b></div></div>
   </div></div></div>
+  <div class="pane" id="p4"><div class="cols"><div id="sp1"></div><div id="sp2"></div></div></div>
  </div>
 </div>
 
@@ -668,17 +670,42 @@ function draw3(){
   x.fillStyle='#96a0bd'; x.font='12px sans-serif'; x.fillText('height h (0 to 40,000 km) →',W-190,H-10); x.fillText('g',20,22);
 }
 $('s3h').oninput=draw3; $('s3m').oninput=draw3;
+
+/* ---- tab 4: solved problems, numbers computed live ---- */
+function solved(){
+  const f=(x,d)=>x.toExponential(d||3).replace('e+','×10^').replace('e-','×10^-');
+  const mE=5.972e24,mM=7.342e22,d=3.844e8;
+  const F1=G*mE*mM/(d*d), aM=F1/mM;
+  $('sp1').innerHTML='<h3 style="font-size:16px">Problem 1: the pull between the Earth and the Moon</h3>'+
+   '<p><b>Given:</b> m<sub>E</sub> = 5.972×10^24 kg, m<sub>M</sub> = 7.342×10^22 kg, r = 3.844×10^8 m, G = 6.6743×10^-11.</p>'+
+   '<p><b>Find:</b> the gravitational force, and the Moon\'s acceleration toward the Earth.</p>'+
+   '<div class="law">F = G·mE·mM / r²<br>= ('+f(G)+') × ('+f(mE)+') × ('+f(mM)+') / ('+f(d)+')²<br>= <b>'+f(F1)+' N</b></div>'+
+   '<div class="law">a = F / mM = '+f(F1)+' / '+f(mM)+' = <b>'+aM.toFixed(5)+' m/s²</b></div>'+
+   '<p>Check: a circular orbit needs a = 4π²r/T². With T = 27.32 days = 2.3606×10^6 s that gives '+(4*Math.PI*Math.PI*d/Math.pow(27.32*86400,2)).toFixed(5)+' m/s², the same value to within 1%. So the same law that makes an apple fall also holds the Moon in orbit.</p>'+
+   '<div class="row"><button class="pill" id="sp1go">Open in the force-law lab</button></div>';
+  const h=400e3,r=R+h,v=Math.sqrt(GM/r),T=2*Math.PI*r/v;
+  $('sp2').innerHTML='<h3 style="font-size:16px">Problem 2: speed and period of a satellite 400 km up</h3>'+
+   '<p><b>Given:</b> height h = 400 km, Earth radius R = 6371 km, GM = 3.986004×10^14 m³/s².</p>'+
+   '<p><b>Find:</b> the orbital speed and the time for one orbit.</p>'+
+   '<div class="law">r = R + h = 6371 + 400 = <b>6771 km</b> = '+f(r)+' m</div>'+
+   '<div class="law">v = √(GM / r) = √('+f(GM)+' / '+f(r)+') = <b>'+(v/1000).toFixed(3)+' km/s</b></div>'+
+   '<div class="law">T = 2πr / v = 2π × '+f(r)+' / '+v.toFixed(1)+' = '+T.toFixed(0)+' s = <b>'+(T/60).toFixed(1)+' min</b></div>'+
+   '<p>The satellite circles the Earth about '+(86400/T).toFixed(1)+' times a day. This is the orbit of the International Space Station.</p>'+
+   '<div class="row"><button class="pill" id="sp2go">Open in the orbit lab</button></div>';
+  $('sp1go').onclick=()=>{s1.m1=mE;s1.m2=mM;s1.r=d;document.querySelector('[data-pane=p1]').click();};
+  $('sp2go').onclick=()=>{o.h=400e3;o.k=1;$('s2h').value=400;$('s2k').value=1;document.querySelector('[data-pane=p2]').click();};
+}
 /* ---- shell ---- */
 document.querySelectorAll('#lab .tab[data-pane]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#lab .tab[data-pane]').forEach(t=>t.setAttribute('aria-pressed',t===b));
   document.querySelectorAll('#lab .pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.pane));
-  if(b.dataset.pane==='p2'){restart();startLoop();} if(b.dataset.pane==='p3')draw3(); if(b.dataset.pane==='p1')sync1();
+  if(b.dataset.pane==='p2'){restart();startLoop();} if(b.dataset.pane==='p3')draw3(); if(b.dataset.pane==='p4')solved(); if(b.dataset.pane==='p1')sync1();
 });
 const open=()=>{$('lab').classList.add('open');sync1();};
 $('btnLearn').onclick=open; $('labClose').onclick=()=>$('lab').classList.remove('open');
 $('lab').addEventListener('click',e=>{if(e.target.id==='lab')$('lab').classList.remove('open')});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lab').classList.remove('open')});
-window.__LAB={F,info:()=>info(),o,restart,step,energyNow,open,G,GM,R};
+window.__LAB={solved,F,info:()=>info(),o,restart,step,energyNow,open,G,GM,R};
 })();
 </script>
 </body>
